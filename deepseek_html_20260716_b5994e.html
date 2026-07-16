@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>1011 诺亚方舟 · 我的故事</title>
+  <!-- Font Awesome 5 (免费图标库) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Roboto, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background: #0b0d1a;
+      background-image: radial-gradient(circle at 20% 30%, #1a1f33 0%, #0b0d1a 80%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+    }
+
+    /* 主卡片 – 玻璃质感 */
+    .vessel {
+      max-width: 720px;
+      width: 100%;
+      background: rgba(18, 22, 40, 0.75);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 48px 48px 40px 40px;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 215, 150, 0.08);
+      padding: 28px 24px 36px;
+      transition: all 0.25s ease;
+      border: 1px solid rgba(255, 215, 150, 0.12);
+    }
+
+    /* 头部徽标 */
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .logo-icon {
+      font-size: 28px;
+      color: #f7c873;
+      filter: drop-shadow(0 0 8px #f7c87366);
+    }
+    .logo-text {
+      font-weight: 600;
+      font-size: 22px;
+      letter-spacing: 1px;
+      color: #efe6d7;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+    }
+    .logo-text span {
+      color: #f7c873;
+      font-weight: 300;
+    }
+
+    /* 步骤指示器 (圆点) */
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0 22px;
+    }
+    .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 20px;
+      background: #3d425f;
+      transition: 0.3s;
+      box-shadow: inset 0 0 4px #00000055;
+    }
+    .step-dot.active {
+      background: #f7c873;
+      width: 28px;
+      box-shadow: 0 0 16px #f7c873aa;
+    }
+    .step-dot.done {
+      background: #b8a68b;
+    }
+
+    /* 卡片容器 – 每个步骤 */
+    .step-panel {
+      display: block;
+      transition: opacity 0.2s ease;
+    }
+    .step-panel.hidden {
+      display: none;
+    }
+
+    /* 标题&描述 */
+    .page-title {
+      font-size: 28px;
+      font-weight: 600;
+      color: #f0e7d9;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .page-title i {
+      color: #f7c873;
+      font-size: 24px;
+    }
+    .page-sub {
+      color: #b3adc0;
+      font-size: 15px;
+      margin-bottom: 24px;
+      line-height: 1.6;
+      border-left: 3px solid #f7c87355;
+      padding-left: 14px;
+      background: rgba(255,255,240,0.02);
+      border-radius: 0 8px 8px 0;
+    }
+    .page-sub strong {
+      color: #f7c873;
+      font-weight: 500;
+    }
+
+    /* 简介卡片 – 1011 史诗 */
+    .intro-card {
+      background: rgba(247, 200, 115, 0.06);
+      border-radius: 24px;
+      padding: 18px 20px;
+      margin-bottom: 28px;
+      border: 1px solid rgba(247, 200, 115, 0.15);
+      backdrop-filter: blur(4px);
+      box-shadow: inset 0 0 20px rgba(247, 200, 115, 0.02);
+    }
+    .intro-card p {
+      color: #d6d0e0;
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 8px;
+    }
+    .intro-card .highlight {
+      color: #f7c873;
+      font-weight: 500;
+    }
+    .intro-tag {
+      display: inline-block;
+      background: #f7c87320;
+      color: #f7c873;
+      font-size: 13px;
+      padding: 4px 14px;
+      border-radius: 40px;
+      border: 1px solid #f7c87330;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    /* 表单元素 */
+    .field-group {
+      margin-bottom: 22px;
+    }
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #cbc3d6;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+    .field-label i {
+      margin-right: 8px;
+      color: #f7c873;
+      width: 20px;
+    }
+    textarea, input[type="text"], input[type="url"] {
+      width: 100%;
+      background: rgba(12, 15, 30, 0.7);
+      border: 1px solid #3f4568;
+      border-radius: 20px;
+      padding: 14px 18px;
+      font-size: 15px;
+      color: #f0ece4;
+      transition: 0.2s;
+      outline: none;
+      resize: vertical;
+      backdrop-filter: blur(4px);
+      box-shadow: inset 0 4px 8px rgba(0,0,0,0.4);
+    }
+    textarea:focus, input:focus {
+      border-color: #f7c873;
+      box-shadow: 0 0 0 3px #f7c87330, inset 0 2px 8px #00000088;
+    }
+    textarea {
+      min-height: 110px;
+    }
+    .file-upload-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: rgba(12, 15, 30, 0.5);
+      border-radius: 40px;
+      padding: 8px 12px 8px 20px;
+      border: 1px dashed #5f658b;
+    }
+    .file-upload-area i {
+      color: #f7c873;
+      font-size: 22px;
+    }
+    .file-upload-area span {
+      color: #b7b2c9;
+      font-size: 14px;
+    }
+    .file-upload-area input[type="file"] {
+      background: #2b2f4b;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 40px;
+      color: #f0ece4;
+      font-size: 13px;
+      width: auto;
+      flex: 1;
+      min-width: 120px;
+      cursor: pointer;
+    }
+    .file-upload-area input[type="file"]::file-selector-button {
+      background: #3d4368;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 40px;
+      color: #efe6d7;
+      margin-right: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .file-upload-area input[type="file"]::file-selector-button:hover {
+      background: #f7c873;
+      color: #0b0d1a;
+    }
+
+    /* 按钮 */
+    .btn-primary {
+      background: #f7c873;
+      border: none;
+      border-radius: 60px;
+      padding: 16px 28px;
+      font-size: 17px;
+      font-weight: 600;
+      color: #0b0d1a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 20px rgba(247, 200, 115, 0.25);
+      letter-spacing: 0.5px;
+      border: 1px solid #f7c873aa;
+    }
+    .btn-primary i {
+      font-size: 18px;
+    }
+    .btn-primary:hover {
+      background: #fada8a;
+      transform: scale(1.01);
+      box-shadow: 0 12px 30px rgba(247, 200, 115, 0.45);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid #5f658b;
+      border-radius: 60px;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #d6d0e0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.2s;
+      backdrop-filter: blur(4px);
+      margin-top: 6px;
+    }
+    .btn-secondary i {
+      color: #f7c873;
+    }
+    .btn-secondary:hover {
+      background: #2b2f4b;
+      border-color: #f7c87380;
+    }
+
+    /* 社交链接三列 */
+    .social-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 20px 0 18px;
+    }
+    .social-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(12, 15, 30, 0.5);
+      padding: 4px 12px 4px 18px;
+      border-radius: 60px;
+      border: 1px solid #3f4568;
+    }
+    .social-row i {
+      font-size: 24px;
+      width: 32px;
+      color: #f7c873;
+      text-align: center;
+    }
+    .social-row input {
+      background: transparent;
+      border: none;
+      padding: 14px 6px;
+      flex: 1;
+      color: #f0ece4;
+      font-size: 14px;
+      outline: none;
+    }
+    .social-row input::placeholder {
+      color: #7b7a97;
+    }
+    .social-row:focus-within {
+      border-color: #f7c873;
+      box-shadow: 0 0 0 2px #f7c87330;
+    }
+
+    /* 等待启航特殊样式 */
+    .ready-container {
+      text-align: center;
+      padding: 20px 6px 10px;
+    }
+    .ready-icon {
+      font-size: 62px;
+      color: #f7c873;
+      filter: drop-shadow(0 0 30px #f7c87355);
+      margin-bottom: 14px;
+    }
+    .ready-title {
+      font-size: 30px;
+      font-weight: 600;
+      color: #f0e7d9;
+      margin-bottom: 16px;
+    }
+    .ready-title i {
+      color: #f7c873;
+      margin-right: 8px;
+    }
+    .ready-desc {
+      color: #b3adc0;
+      font-size: 16px;
+      line-height: 1.7;
+      max-width: 400px;
+      margin: 0 auto 28px;
+    }
+    .reward-badge {
+      background: #1f233e;
+      border-radius: 60px;
+      padding: 12px 22px;
+      display: inline-block;
+      border: 1px solid #f7c87340;
+      color: #f7c873;
+      font-weight: 500;
+      font-size: 15px;
+      backdrop-filter: blur(6px);
+      margin-top: 8px;
+    }
+
+    /* 额外工具类 */
+    .mt-2 { margin-top: 10px; }
+    .mt-3 { margin-top: 18px; }
+    .flex { display: flex; gap: 10px; }
+    .flex-center { justify-content: center; align-items: center; }
+
+    /* 响应式 */
+    @media (max-width: 480px) {
+      .vessel { padding: 20px 14px 28px; }
+      .page-title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+<div class="vessel" id="app">
+
+  <!-- 头部 -->
+  <div class="logo-area">
+    <i class="fas fa-ship logo-icon"></i>
+    <div class="logo-text">1011 <span>· 诺亚方舟</span></div>
+  </div>
+
+  <!-- 步骤点 -->
+  <div class="step-indicator">
+    <span class="step-dot active" id="dot1"></span>
+    <span class="step-dot" id="dot2"></span>
+    <span class="step-dot" id="dot3"></span>
+    <span class="step-dot" id="dot4"></span>
+  </div>
+
+  <!-- ===== 步骤1: 登船 + 1011简介 ===== -->
+  <div id="step1" class="step-panel">
+    <div class="page-title"><i class="fas fa-pen-fancy"></i> 我的 1011 故事</div>
+    <div class="page-sub">
+      <i class="fas fa-quote-left" style="color:#f7c873; margin-right:6px;"></i> 
+      上传你的经历，根据社交传播获得 <strong>$XX ~ $XXXX</strong> 奖励
+    </div>
+
+    <!-- 1011 简介卡片 -->
+    <div class="intro-card">
+      <p><span class="highlight">⏳ 2025.10.11</span> 加密市场史诗级清算，杠杆风暴席卷全网。</p>
+      <p>无数交易者亲历剧烈波动，这一天被 Web3 社区称为 <strong class="highlight">「1011」</strong>。</p>
+      <p style="font-size:14px; color:#b3adc0; margin-top:6px;">亲历者 · 幸存者 · 见证者 — 留下你的故事。</p>
+      <div class="intro-tag"><i class="fas fa-fire"></i> 诺亚方舟 · 记忆永存</div>
+    </div>
+
+    <!-- 文本 + 图片上传 -->
+    <div class="field-group">
+      <label class="field-label"><i class="fas fa-align-left"></i> 告诉我们你的 1011 经历</label>
+      <textarea placeholder="那天，我看见了…… 市场崩溃的瞬间，我的仓位……" id="storyText" rows="4"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label"><i class="fas fa-image"></i> 上传图片 (选填)</label>
+      <div class="file-upload-area">
+        <i class="fas fa-cloud-upload-alt"></i>
+        <span>选择文件</span>
+        <input type="file" accept="image/*" id="storyImage">
+      </div>
+    </div>
+
+    <button class="btn-primary mt-2" id="saveStoryBtn"><i class="fas fa-save"></i> 保存我的故事</button>
+    <button class="btn-secondary" id="goStep2Btn"><i class="fas fa-arrow-right"></i> 下一步 · 分享链接</button>
+  </div>
+
+  <!-- ===== 步骤2: 社交媒体链接 ===== -->
+  <div id="step2" class="step-panel hidden">
+    <div class="page-title"><i class="fas fa-share-alt"></i> 分享你的故事</div>
+    <div class="page-sub"><i class="fas fa-globe-asia" style="color:#f7c873;"></i> 让更多人知道你的 1011 故事</div>
+
+    <div class="social-grid">
+      <div class="social-row"><i class="fab fa-twitter"></i><input type="url" placeholder="推特链接 (Twitter)" id="twitterLink"></div>
+      <div class="social-row"><i class="fab fa-tiktok"></i><input type="url" placeholder="TikTok 链接" id="tiktokLink"></div>
+      <div class="social-row"><i class="fab fa-youtube"></i><input type="url" placeholder="YouTube 链接" id="youtubeLink"></div>
+    </div>
+
+    <button class="btn-primary" id="submitLinksBtn"><i class="fas fa-paper-plane"></i> 提交社交链接</button>
+    <button class="btn-secondary" id="goStep3Btn"><i class="fas fa-anchor"></i> 跳过 · 直接登船</button>
+  </div>
+
+  <!-- ===== 步骤3: 等待启航 ===== -->
+  <div id="step3" class="step-panel hidden">
+    <div class="ready-container">
+      <div class="ready-icon"><i class="fas fa-rocket"></i></div>
+      <div class="ready-title"><i class="fas fa-ship"></i> 你已成功登船</div>
+      <div class="ready-desc">
+        <strong style="color:#f7c873;">诺亚方舟即将启航。</strong><br>
+        你的 1011 故事已成功提交。在方舟启航后，我们将根据你提交的内容及社交媒体数据，对你的贡献进行评估，并发放对应的 <strong>USDT</strong> 奖励。
+      </div>
+      <div class="reward-badge"><i class="fas fa-coins"></i> 奖金范围 $XX – $XXXX</div>
+      <div style="margin-top: 30px; border-top: 1px solid #3f4568; padding-top: 24px; color:#7b7a97; font-size:14px;">
+        <i class="fas fa-hourglass-half"></i> 等待启航 · 故事将永远留在链上
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部微型装饰 -->
+  <div style="margin-top: 24px; text-align: center; font-size: 12px; color: #4d4f6b; letter-spacing: 1px; border-top: 1px solid #2d304b; padding-top: 20px;">
+    <i class="fas fa-ethereum"></i> 1011  ·  诺亚方舟  ·  不朽记忆
+  </div>
+</div>
+
+<script>
+  (function() {
+    // DOM 元素
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    const dots = [document.getElementById('dot1'), document.getElementById('dot2'), document.getElementById('dot3'), document.getElementById('dot4')];
+
+    // 按钮
+    const saveStoryBtn = document.getElementById('saveStoryBtn');
+    const goStep2Btn = document.getElementById('goStep2Btn');
+    const submitLinksBtn = document.getElementById('submitLinksBtn');
+    const goStep3Btn = document.getElementById('goStep3Btn');
+
+    // 输入字段（仅用于演示提示）
+    const storyText = document.getElementById('storyText');
+    const storyImage = document.getElementById('storyImage');
+    const twitterLink = document.getElementById('twitterLink');
+    const tiktokLink = document.getElementById('tiktokLink');
+    const youtubeLink = document.getElementById('youtubeLink');
+
+    // ---- 辅助: 切换步骤 ----
+    function setStep(stepNumber) {
+      // 隐藏所有
+      step1.classList.add('hidden');
+      step2.classList.add('hidden');
+      step3.classList.add('hidden');
+      // 显示目标
+      if (stepNumber === 1) step1.classList.remove('hidden');
+      else if (stepNumber === 2) step2.classList.remove('hidden');
+      else if (stepNumber === 3) step3.classList.remove('hidden');
+
+      // 更新点
+      dots.forEach((dot, idx) => {
+        dot.classList.remove('active', 'done');
+        if (idx + 1 === stepNumber) dot.classList.add('active');
+        else if (idx + 1 < stepNumber) dot.classList.add('done');
+      });
+    }
+
+    // ---- 保存故事 (模拟) ----
+    saveStoryBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const text = storyText.value.trim();
+      if (!text) {
+        alert('📝 请写下你的 1011 经历，哪怕一句话。');
+        return;
+      }
+      // 模拟保存成功
+      alert('✅ 故事已保存！ (Demo 模拟)');
+    });
+
+    // ---- 下一步: 步骤1 -> 步骤2 ----
+    goStep2Btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const text = storyText.value.trim();
+      if (!text) {
+        alert('✍️ 请先写下你的 1011 故事再继续。');
+        return;
+      }
+      setStep(2);
+    });
+
+    // ---- 提交社交链接 (步骤2) ----
+    submitLinksBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const tw = twitterLink.value.trim();
+      const tt = tiktokLink.value.trim();
+      const yt = youtubeLink.value.trim();
+      if (!tw && !tt && !yt) {
+        alert('🔗 至少填写一个社交链接，以便我们评估传播数据。');
+        return;
+      }
+      // 简单验证是否包含 http
+      const hasValid = (url) => url && (url.startsWith('http://') || url.startsWith('https://'));
+      if ((tw && !hasValid(tw)) || (tt && !hasValid(tt)) || (yt && !hasValid(yt))) {
+        alert('⚠️ 请填写完整的链接 (包含 http:// 或 https://)');
+        return;
+      }
+      alert('🌐 社交链接已提交！ (Demo)');
+      setStep(3); // 进入等待启航
+    });
+
+    // ---- 跳过社交 -> 直接登船 (步骤2 -> 步骤3) ----
+    goStep3Btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      if (confirm('跳过社交链接？ 你随时可以返回补充。')) {
+        setStep(3);
+      }
+    });
+
+    // 初始化步骤1
+    setStep(1);
+
+    // （可选）演示：如果用户点击“等待启航” 无法回到之前，但我们可以提供隐藏重设功能，也可用浏览器刷新重置。
+    // 额外：在等待启航页面加一个小彩蛋 —— 双击logo重置（便于演示）
+    document.querySelector('.logo-area').addEventListener('dblclick', function() {
+      if (confirm('重置演示到第一步？')) {
+        setStep(1);
+        // 清空部分输入（可选）
+        storyText.value = '';
+        storyImage.value = '';
+        twitterLink.value = '';
+        tiktokLink.value = '';
+        youtubeLink.value = '';
+      }
+    });
+
+  })();
+</script>
+</body>
+</html>
